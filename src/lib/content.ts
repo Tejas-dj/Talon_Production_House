@@ -4,6 +4,7 @@ import type {
   ClientLogo,
   Credit,
   PhotoSeries,
+  PressMention,
   StudioSpace,
   Testimonial,
   VideoCategory,
@@ -181,6 +182,30 @@ function assertTestimonial(value: unknown, index: number): asserts value is Test
   }
 }
 
+function assertPressMention(value: unknown, index: number): asserts value is PressMention {
+  const file = "press.json";
+  const p = value as Partial<PressMention> | null;
+  if (!p || typeof p !== "object") fail(file, index, "is not an object");
+  if (!isNonEmptyString(p.outlet)) fail(file, index, 'is missing "outlet"');
+  if (!isNonEmptyString(p.outletUrl)) fail(file, index, `"${p.outlet}" is missing "outletUrl"`);
+  if (!isNonEmptyString(p.headline)) fail(file, index, `"${p.outlet}" is missing "headline"`);
+  if (!isNonEmptyString(p.url)) fail(file, index, `"${p.outlet}" is missing "url"`);
+  if (!isNonEmptyString(p.summary)) fail(file, index, `"${p.outlet}" is missing "summary"`);
+  if (
+    !isNonEmptyString(p.datePublished) ||
+    !/T\d{2}:\d{2}(:\d{2})?[+-]\d{2}:\d{2}$/.test(p.datePublished) ||
+    Number.isNaN(new Date(p.datePublished).getTime())
+  ) {
+    fail(file, index, `"${p.outlet}" needs "datePublished" as an ISO datetime with offset`);
+  }
+  if (p.author !== undefined && !isNonEmptyString(p.author)) {
+    fail(file, index, `"${p.outlet}" has an invalid "author"`);
+  }
+  if (!Array.isArray(p.about) || !p.about.every(isNonEmptyString)) {
+    fail(file, index, `"${p.outlet}" needs "about" as an array of names`);
+  }
+}
+
 function assertClientLogo(value: unknown, index: number): asserts value is ClientLogo {
   const file = "clients.json";
   const c = value as Partial<ClientLogo> | null;
@@ -208,6 +233,9 @@ const photography = loadAndValidate("photography.json", assertPhotoSeries);
 const studioSpaces = loadAndValidate("studio.json", assertStudioSpace);
 const testimonials = loadAndValidate("testimonials.json", assertTestimonial);
 const clientLogos = loadAndValidate("clients.json", assertClientLogo);
+const press = loadAndValidate("press.json", assertPressMention).sort(
+  (a, b) => new Date(b.datePublished).getTime() - new Date(a.datePublished).getTime(),
+);
 
 export function getAllProjects(): VideoProject[] {
   return projects;
@@ -238,4 +266,14 @@ export function getAllTestimonials(): Testimonial[] {
 
 export function getAllClientLogos(): ClientLogo[] {
   return clientLogos;
+}
+
+/** All press coverage, newest first. */
+export function getAllPress(): PressMention[] {
+  return press;
+}
+
+/** Press coverage about one team member, newest first. */
+export function getPressFor(name: string): PressMention[] {
+  return press.filter((p) => p.about.includes(name));
 }

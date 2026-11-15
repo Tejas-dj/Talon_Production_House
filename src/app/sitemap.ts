@@ -75,6 +75,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/studio",
     "/team",
     "/contact",
+    "/press",
     "/privacy",
     "/terms",
   ].map((path) => {

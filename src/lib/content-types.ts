@@ -129,6 +129,26 @@ export interface StudioSpaceSpecs {
   amenities: string;
 }
 
+/** Third-party coverage of Talon or its people (content/press.json). */
+export interface PressMention {
+  /** Publication name, e.g. "WowNews 24x7" */
+  outlet: string;
+  /** Outlet home page */
+  outletUrl: string;
+  /** The article's headline, verbatim */
+  headline: string;
+  /** Canonical article URL */
+  url: string;
+  /** ISO 8601 datetime with offset, e.g. "2026-11-05T21:10:00+05:30" */
+  datePublished: string;
+  /** Byline, if the article has one */
+  author?: string;
+  /** One line in our own words; never quoted from the article */
+  summary: string;
+  /** Team member names (exactly as in LEADERS) the piece is about */
+  about: string[];
+}
+
 export interface Testimonial {
   /** [40–200 ch] */
   quote: string;

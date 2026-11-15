@@ -5,8 +5,8 @@
  * <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
  */
 
-import { getStudioSpace } from "./content";
-import type { PhotoSeries, VideoProject } from "./content-types";
+import { getAllPress, getPressFor, getStudioSpace } from "./content";
+import type { PhotoSeries, PressMention, VideoProject } from "./content-types";
 import { bunnyThumbnailUrl } from "./media/bunny";
 import { getPhotoDescription, getPhotoTitle } from "./media/photo-metadata";
 import { cdnImageUrl } from "./media/presets";
@@ -258,6 +258,41 @@ export function buildServiceCatalogSchema() {
   };
 }
 
+/** NewsArticle for one piece of press coverage. `about` links each named team
+ *  member to their Person @id on /team, plus the Organization. */
+function pressArticle(p: PressMention) {
+  return {
+    "@type": "NewsArticle",
+    headline: p.headline,
+    url: p.url,
+    datePublished: p.datePublished,
+    ...(p.author ? { author: { "@type": "Person", name: p.author } } : {}),
+    publisher: { "@type": "Organization", name: p.outlet, url: p.outletUrl },
+    about: [...p.about.map((name) => ({ "@id": teamPersonId(name) })), { "@id": ORG_ID }],
+  };
+}
+
+/** CollectionPage listing every press article, for /press. */
+export function buildPressPageSchema() {
+  const press = getAllPress();
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Press",
+    url: `${SITE_URL}/press`,
+    about: { "@id": ORG_ID },
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: press.length,
+      itemListElement: press.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: pressArticle(p),
+      })),
+    },
+  };
+}
+
 /**
  * ProfilePage + Person schemas for the team page. Returns an array of
  * JSON-LD objects (one ProfilePage per leader) to be serialised as a
@@ -287,6 +322,7 @@ export function buildTeamProfileSchemas(
 ) {
   return leaders.map((leader) => {
     const slug = leader.name.toLowerCase().replace(/\s+/g, "-");
+    const press = getPressFor(leader.name);
     return {
       "@context": "https://schema.org",
       "@type": "ProfilePage",
@@ -302,6 +338,7 @@ export function buildTeamProfileSchemas(
         ...(leader.portraitId
           ? { image: cdnImageUrl(leader.portraitId) }
           : {}),
+        ...(press.length ? { subjectOf: press.map(pressArticle) } : {}),
       },
     };
   });

@@ -130,6 +130,9 @@ export function Footer() {
             <Link href="/careers" className="link-draw">
               Careers
             </Link>
+            <Link href="/press" className="link-draw">
+              Press
+            </Link>
           </p>
           {/* Credit wording, names, URLs and rel values are fixed by the
               CobaltKite standard (see CREDIT in @/lib/site). Real
