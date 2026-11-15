@@ -3,8 +3,6 @@ import { CloudinaryImage } from "@/components/media/CloudinaryImage";
 import { Reveal } from "@/components/motion/Reveal";
 import { SplitText } from "@/components/motion/SplitText";
 import { TiltCard } from "@/components/motion/TiltCard";
-import { getPressFor } from "@/lib/content";
-import { formatPressDate } from "@/lib/press-date";
 import { buildTeamProfileSchemas } from "@/lib/structured-data";
 
 const DESCRIPTION =
@@ -125,7 +123,6 @@ export default function TeamPage() {
                   {leader.bio}
                 </p>
               </Reveal>
-              <FeaturedIn name={leader.name} />
             </div>
           </div>
 
@@ -133,38 +130,5 @@ export default function TeamPage() {
         </section>
       ))}
     </div>
-  );
-}
-
-/* Press coverage about this person (content/press.json). Renders nothing
-   for someone with no coverage. Plain accent hover instead of link-draw:
-   the headline wraps, and link-draw's underline assumes a single line. */
-function FeaturedIn({ name }: { name: string }) {
-  const press = getPressFor(name);
-  if (press.length === 0) return null;
-
-  return (
-    <Reveal index={4}>
-      <div className="mt-6 max-w-[50ch]">
-        <p className="type-meta text-muted">Featured in</p>
-        <ul className="mt-3 flex flex-col gap-3">
-          {press.map((p) => (
-            <li key={p.url}>
-              <p className="type-small text-muted">
-                {p.outlet} · {formatPressDate(p.datePublished)}
-              </p>
-              <a
-                href={p.url}
-                target="_blank"
-                rel="noopener"
-                className="type-body mt-1 inline-block transition-colors duration-[240ms] ease-shift hover:text-accent focus-visible:text-accent"
-              >
-                {p.headline} <span aria-hidden="true">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </Reveal>
   );
 }
