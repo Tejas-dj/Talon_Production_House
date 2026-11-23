@@ -4,7 +4,7 @@ import type { PhotoSeries } from "@/lib/content-types";
 import { bunnyThumbnailUrl } from "@/lib/media/bunny";
 import { cdnImageUrl } from "@/lib/media/presets";
 import { SITE_URL } from "@/lib/site";
-import { LEADERS } from "./team/page";
+import { LEADERS, TEAM_MEMBERS } from "./team/page";
 
 /* /styleguide is deliberately absent: internal reference, not public surface. */
 
@@ -35,7 +35,7 @@ function studioImages(): string[] {
 }
 
 function teamImages(): string[] {
-  const portraitIds = LEADERS.map((leader) => leader.portraitId).filter(
+  const portraitIds = [...LEADERS, ...TEAM_MEMBERS].map((p) => p.portraitId).filter(
     (id): id is string => Boolean(id),
   );
   return portraitIds.map((id) => cdnImageUrl(id));

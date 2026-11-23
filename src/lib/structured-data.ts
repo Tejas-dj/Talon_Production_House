@@ -139,7 +139,14 @@ function buildMusicRecording(project: VideoProject, songTitle: string) {
    video" and "founder of Talon" as one person rather than two strings. Keep in
    step with LEADERS; importing it here would make this module depend on a
    page. */
-const TEAM_MEMBER_NAMES = ["Pratham Raje Urs", "Vikram Adithya Reddy"];
+const TEAM_MEMBER_NAMES = [
+  "Pratham Raje Urs",
+  "Vikram Adithya Reddy",
+  "Lokesh Lingaraju",
+  "Aarya Achal",
+  "Sam Sankalp",
+  "Infant John",
+];
 
 function teamPersonId(name: string): string {
   return `${SITE_URL}/team#${name.toLowerCase().replace(/\s+/g, "-")}`;
@@ -342,6 +349,31 @@ export function buildTeamProfileSchemas(
       },
     };
   });
+}
+
+/** Plain Person entities for the wider team on /team (TEAM_MEMBERS): no bio,
+ *  so no ProfilePage wrapper. Same @id scheme as the leaders, so credits
+ *  that name them resolve to the same entity. */
+export function buildTeamMemberSchemas(
+  members: ReadonlyArray<{
+    name: string;
+    title: string;
+    portraitId?: string;
+    /** Profiles elsewhere (Instagram, LinkedIn, BookMyShow, portfolio). */
+    sameAs?: readonly string[];
+  }>,
+) {
+  return members.map((m) => ({
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": teamPersonId(m.name),
+    name: m.name,
+    jobTitle: m.title,
+    worksFor: { "@id": ORG_ID },
+    url: `${SITE_URL}/team`,
+    ...(m.portraitId ? { image: cdnImageUrl(m.portraitId) } : {}),
+    ...(m.sameAs?.length ? { sameAs: [...m.sameAs] } : {}),
+  }));
 }
 
 /** ImageGallery for a photo-series detail page. */
