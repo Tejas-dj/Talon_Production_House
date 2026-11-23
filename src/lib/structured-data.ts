@@ -83,6 +83,7 @@ export function buildVideoObjectSchema(project: VideoProject) {
   const actor = creditPeople(project, /^(Cast|Featuring)$/i);
   const musicBy = creditPeople(project, /Composer/i);
   const producer = creditPeople(project, /^Executive Producer$/i);
+  const contributor = teamContributors(project, [...director, ...actor, ...musicBy, ...producer]);
 
   return {
     "@context": "https://schema.org",
@@ -100,6 +101,7 @@ export function buildVideoObjectSchema(project: VideoProject) {
     ...(actor.length ? { actor } : {}),
     ...(musicBy.length ? { musicBy } : {}),
     ...(producer.length ? { producer } : {}),
+    ...(contributor.length ? { contributor } : {}),
     ...(project.songTitle ? { about: buildMusicRecording(project, project.songTitle) } : {}),
     ...(project.productionCompany
       ? {
@@ -149,7 +151,33 @@ const TEAM_MEMBER_NAMES = [
 ];
 
 function teamPersonId(name: string): string {
-  return `${SITE_URL}/team#${name.toLowerCase().replace(/\s+/g, "-")}`;
+  return `${SITE_URL}${teamMemberHref(name)}`;
+}
+
+/** On-site link to a team member's entry on /team, or undefined for anyone
+ *  not on the team. Used by the credits list on project pages. */
+export function teamMemberHref(name: string): string | undefined {
+  return TEAM_MEMBER_NAMES.includes(name)
+    ? `/team#${name.toLowerCase().replace(/\s+/g, "-")}`
+    : undefined;
+}
+
+/** Team members credited in roles the specific properties above don't cover
+ *  (cinematography, art direction, assistant direction...), as `contributor`.
+ *  Limited to the team so the entity links stay meaningful; anyone already
+ *  listed as director/actor/composer/producer is skipped. */
+function teamContributors(project: VideoProject, alreadyListed: { name: string }[]) {
+  const skip = new Set(alreadyListed.map((p) => p.name));
+  const names = new Set(
+    project.credits
+      .map((c) => c.name)
+      .filter((n) => TEAM_MEMBER_NAMES.includes(n) && !skip.has(n)),
+  );
+  return [...names].map((name) => ({
+    "@type": "Person",
+    "@id": teamPersonId(name),
+    name,
+  }));
 }
 
 /** Person entities for every credit whose role matches, deduplicated by name. */

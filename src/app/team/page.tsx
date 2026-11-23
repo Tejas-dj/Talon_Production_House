@@ -120,7 +120,7 @@ export default function TeamPage() {
       <div className="hairline" />
 
       {LEADERS.map((leader, i) => (
-        <section key={leader.name}>
+        <section key={leader.name} id={leader.name.toLowerCase().replace(/\s+/g, "-")} className="scroll-mt-(--header-height)">
           <div className="container-site grid grid-cols-1 gap-6 py-7 md:grid-cols-12 md:gap-gutter">
             {/* Portrait area with 3D tilt */}
             <div
@@ -184,7 +184,7 @@ export default function TeamPage() {
         </Reveal>
         <ul className="mt-6 grid grid-cols-2 gap-x-gutter gap-y-6 md:grid-cols-4">
           {TEAM_MEMBERS.map((member, i) => (
-            <li key={member.name} id={member.name.toLowerCase().replace(/\s+/g, "-")}>
+            <li key={member.name} id={member.name.toLowerCase().replace(/\s+/g, "-")} className="scroll-mt-(--header-height)">
               <Reveal index={i}>
                 <TiltCard className="aspect-[3/4] overflow-hidden">
                   <div className="relative flex h-full w-full items-center justify-center bg-surface" data-tilt-portrait>

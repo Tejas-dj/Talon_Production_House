@@ -8,7 +8,7 @@ import { getAllProjects, getProjectBySlug } from "@/lib/content";
 import { bunnyThumbnailUrl } from "@/lib/media/bunny";
 import { cdnImageUrl } from "@/lib/media/presets";
 import { SITE_URL } from "@/lib/site";
-import { buildBreadcrumbSchema, buildVideoObjectSchema } from "@/lib/structured-data";
+import { buildBreadcrumbSchema, buildVideoObjectSchema, teamMemberHref } from "@/lib/structured-data";
 
 type Params = { slug: string };
 
@@ -157,7 +157,16 @@ export default async function ProjectDetailPage({ params }: { params: Promise<Pa
                 className="hairline flex items-baseline justify-between gap-3 py-2 first:border-t-0"
               >
                 <span className="type-small text-muted shrink-0">{c.role}</span>
-                <span className="type-small text-right">{c.name}</span>
+                {teamMemberHref(c.name) ? (
+                  <Link
+                    href={teamMemberHref(c.name)!}
+                    className="type-small text-right transition-colors duration-[240ms] ease-shift hover:text-accent focus-visible:text-accent"
+                  >
+                    {c.name}
+                  </Link>
+                ) : (
+                  <span className="type-small text-right">{c.name}</span>
+                )}
               </li>
             ))}
           </ul>
