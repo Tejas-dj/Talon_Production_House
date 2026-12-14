@@ -94,6 +94,13 @@ export const TEAM_MEMBERS = [
     portraitId: "Team_Headshot/Infant_John_Headshot.jpeg" as string | undefined,
     sameAs: ["https://infant-john-portfolio.vercel.app/"] as readonly string[],
   },
+  {
+    name: "Prashant Daniel",
+    title: "Colourist",
+    portraitPlaceholder: "PD",
+    portraitId: "Team_Headshot/Prashant_Daniel_Headshot.jpeg" as string | undefined,
+    sameAs: ["https://www.instagram.com/colorist_daniel/"] as readonly string[],
+  },
 ] as const;
 
 export default function TeamPage() {

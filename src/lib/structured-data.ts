@@ -148,6 +148,7 @@ const TEAM_MEMBER_NAMES = [
   "Aarya Achal",
   "Sam Sankalp",
   "Infant John",
+  "Prashant Daniel",
 ];
 
 function teamPersonId(name: string): string {
