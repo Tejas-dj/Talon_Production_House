@@ -146,7 +146,7 @@ const TEAM_MEMBER_NAMES = [
   "Vikram Adithya Reddy",
   "Lokesh Lingaraju",
   "Aarya Achal",
-  "Sam Sankalp",
+  "Sankalp Ashirwad Mandol",
   "Infant John",
   "Prashant Daniel",
 ];

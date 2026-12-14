@@ -81,9 +81,9 @@ export const TEAM_MEMBERS = [
     ] as readonly string[],
   },
   {
-    name: "Sam Sankalp",
+    name: "Sankalp Ashirwad Mandol",
     title: "Art Director",
-    portraitPlaceholder: "SS",
+    portraitPlaceholder: "SAM",
     portraitId: "Team_Headshot/Sam _Sankalp_Headshot.jpeg" as string | undefined,
     sameAs: [] as readonly string[],
   },
